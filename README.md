@@ -6,6 +6,7 @@ Production runbook for serving **Spark-X2.5-4B** on an 8 GB NVIDIA GPU: Q6_K wei
 
 The human just needs to ask for the outcome, not the recipe:
 
+- Give the skill to the agent — either hand it over directly, or place it in the agent's skill directory (e.g. `~/.hermes/skills/` or wherever the agent's skill loader looks) so it's available to invoke.
 - Ask to deploy/serve Spark-X2.5-4B on an 8 GB-class GPU (or "replicate this production config elsewhere").
 - Report a symptom — e.g. a `llama-server` returning single-digit t/s at long context, or refusing context windows above 64K — and ask for it to be fixed.
 - Push back on a serving tool (LM Studio, ollama) that refuses a model as "won't fit," and ask whether that's actually true.
