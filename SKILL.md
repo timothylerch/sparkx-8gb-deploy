@@ -11,7 +11,7 @@ metadata:
     related_skills: [lmstudio-cli, mlops-llm-serving, llm-deployment]
 ---
 
-# Spark-X2.5-4B on 8 GB VRAM — inference runbook
+# Spark-X2.5-4B on 8 GB VRAM — inference recipe
 
 **Target: Linux + any NVIDIA 8 GB card.** The RTX 3070 (Ampere, 448 GB/s) is the
 **only 8 GB card tested** — every t/s, MiB, and watt figure here was measured there.
@@ -29,7 +29,7 @@ from the 2026-09-13 R&D benchmark (Testing section); if the user wants a *differ
 quant/window, re-derive with the sweep method in Step 4 rather than trusting guardrail
 estimates.
 
-Self-contained: the runbook is this file; `scripts/` holds three standalone,
+Self-contained: the recipe is this file; `scripts/` holds three standalone,
 env-configurable tools with no Hermes dependency — `gpu_takeover.sh` (Step 0),
 `needle_test.py` (Step 3), `spark_watchdog.sh` (Watchdog section).
 
@@ -63,7 +63,7 @@ differs — measure, don't guess (Step 3.2).
 3. **Disk**: 3.4 GB for the Q6_K GGUF (+4.4 GB if keeping the Q8_0 fallback).
 4. **System RAM ≥ 8 GB** (27 GB needed only for the 1M RAM-KV fallback). Agent/worker shells often run under a hidden cgroup cap (~5–6 GB) that OOM-kills the server at load (`oom-kill:constraint=CONSTRAINT_MEMCG` in `journalctl -k`) while system RAM looks idle — escape with `MemoryMax=infinity` (unit) or `systemd-run --user -p MemoryMax=infinity`.
 5. **GPU exclusivity at load** (this is what was benchmarked): close browsers/Xorg/Electron GPU holders, or preflight-kill them with the bundled script — copy `scripts/gpu_takeover.sh` anywhere, `chmod +x`, and point `ExecStartPre=` at it. It kills non-allowlisted PIDs holding `/dev/nvidia*`, drops page cache, cycles swap, and waits for a free-MiB target (`TARGET_FREE_MIB`, default 7500 — lower it on cards with desktop overhead). Runs unprivileged when the user can already read `/dev/nvidia*`; full power needs `sudo -n` (NOPASSWD) or root; skip it entirely on a headless box nothing else touches. Idle compositing ~100–300 MiB is survivable; >500 MiB is not. LM Studio's own node holds ~2–4 GB — `lms unload --all` first, and a second llama-server dies in `gpu_mem:try_allocate` while the first lives.
-6. **systemd user session** (`systemctl --user` works; add `loginctl enable-linger $USER` for boot persistence). This runbook is Linux-only by design; the llama-server *flags* are identical on Windows/macOS but unit files, journald checks, and the takeover script are not.
+6. **systemd user session** (`systemctl --user` works; add `loginctl enable-linger $USER` for boot persistence). This recipe is Linux-only by design; the llama-server *flags* are identical on Windows/macOS but unit files, journald checks, and the takeover script are not.
 7. `wget`/`curl` + `python3` (needle test). Repo is public — no HF token.
 
 ## Step 1 — Get the model
@@ -320,10 +320,10 @@ host: llama.cpp **v2.36.0 CUDA** engine (LM Studio bundled beta,
 flash-attention capability matrices and have not been re-measured on other silicon.
 
 ## License & changelog
-**MIT** (see `LICENSE`). The runbook and scripts ship under MIT; the model and the
+**MIT** (see `LICENSE`). The recipe and scripts ship under MIT; the model and the
 llama.cpp binaries it references remain under their own terms.
 - **2.4.0** (2026-09-22) — generalized for publication: README + both reference files
-  folded into this file (single-file runbook); scripts default to `~/.local/state`
+  folded into this file (single-file recipe); scripts default to `~/.local/state`
   instead of Hermes-specific paths (`LOG`/`STATE` overridable); unit file uses `%h`
   instead of hardcoded home dirs; host-specific naming scrubbed.
 - **2.3.0** (2026-09-20) — watchdog journal checks scoped to the unit's current run
@@ -332,5 +332,5 @@ llama.cpp binaries it references remain under their own terms.
 - **2.2.0** (2026-09-14) — corrected KV/weight-tier sweep: "q8_0 KV decode-trap"
   retracted as fitter-poisoned, Q6_K @160K confirmed Pareto winner, sha256 prefixes
   re-verified on disk.
-- **2.1.0** (2026-09-14) — merged three predecessor runbook skills; bundled
+- **2.1.0** (2026-09-14) — merged three predecessor recipe skills; bundled
   `scripts/`; hardware-tier table; README front door.

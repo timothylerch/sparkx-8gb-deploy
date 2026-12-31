@@ -1,4 +1,4 @@
-# sparkx-8gb-deploy
+# spark-x2-5-8gb-deploy
 
 ![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)
 ![VRAM: 8 GB class](https://img.shields.io/badge/VRAM-8%20GB%20class-blue.svg)
@@ -6,17 +6,15 @@
 ![Platform: Linux](https://img.shields.io/badge/platform-Linux-informational.svg)
 ![Engine: llama.cpp ≥ v2.36](https://img.shields.io/badge/llama.cpp-%E2%89%A5%20v2.36-informational.svg)
 
-**Production deployment runbook for serving Spark-X2.5-4B on an 8 GB NVIDIA GPU at 160K context, fully VRAM-resident.** Q6_K weights + q8_0 KV cache, verified at 7,629 MiB on an RTX 3070 — plus a 1M-context fallback that keeps KV in host RAM.
+**Production deployment recipe for serving Spark-X2.5-4B on an 8 GB NVIDIA GPU at 160K context, fully VRAM-resident.** Q6_K weights + q8_0 KV cache, verified at 7,629 MiB on an RTX 3070 — plus a 1M-context fallback that keeps KV in host RAM.
 
 ## What this is
 
-A self-contained runbook for a real production deploy of Spark-X2.5-4B (`spark2_5` architecture, 4B, 1M native context) with `llama.cpp` on 8 GB-class NVIDIA hardware: the exact config, a systemd unit, a verification ladder, and ongoing monitoring. Every benchmark number in this README was measured on an RTX 3070 (driver 580.x, llama.cpp v2.36.0 CUDA) — the only 8 GB card tested — and the config is expected to transfer to other 8 GB CUDA-12 cards with per-card re-measurement.
+A self-contained recipe for a real production deploy of Spark-X2.5-4B (`spark2_5` architecture, 4B, 1M native context) with `llama.cpp` on 8 GB-class NVIDIA hardware: the exact config, a systemd unit, a verification ladder, and ongoing monitoring. Every benchmark number in this README was measured on an RTX 3070 (driver 580.x, llama.cpp v2.36.0 CUDA) — the only 8 GB card tested — and the config is expected to transfer to other 8 GB CUDA-12 cards with per-card re-measurement.
 
 It also covers the failure mode that makes a small-VRAM deploy silently wrong: `llama.cpp`'s memory fitter quietly keeping KV/compute in host RAM while `/health` stays green and decode collapses ~4×. The watchdog exists to catch exactly that.
 
-> **Naming:** the repo is `sparkx-8gb-deploy`; the Hermes skill inside `SKILL.md` is `spark-x2-5-8gb-deploy`. Same artifact, two names.
-
-`SKILL.md` is the single source of truth — full runbook, flag-by-flag rationale, benchmark records, and the R&D log. `scripts/` holds three standalone, env-configurable tools with no Hermes dependency.
+`SKILL.md` is the single source of truth — full recipe, flag-by-flag rationale, benchmark records, and the R&D log. `scripts/` holds three standalone, env-configurable tools with no Hermes dependency.
 
 ## Verified production configuration
 
@@ -197,7 +195,7 @@ The repo doubles as a Hermes skill (`SKILL.md`, frontmatter name `spark-x2-5-8gb
 | Path | What it is |
 |---|---|
 | `README.md` | This file — front door, verified numbers, quick start |
-| `SKILL.md` | Full runbook (single source of truth): flag rationale, verification ladder, hardware tiers, 1M fallback, R&D record |
+| `SKILL.md` | Full recipe (single source of truth): flag rationale, verification ladder, hardware tiers, 1M fallback, R&D record |
 | `scripts/gpu_takeover.sh` | Preflight VRAM reclaim: kills non-allowlisted GPU holders, drops page cache, cycles swap, waits for a free-MiB target |
 | `scripts/needle_test.py` | Deep-context recall + decode benchmark against a running llama-server |
 | `scripts/spark_watchdog.sh` | Silent-offload detector for the running unit |
@@ -217,4 +215,4 @@ The repo doubles as a Hermes skill (`SKILL.md`, frontmatter name `spark-x2-5-8gb
 
 ## License
 
-MIT — see `LICENSE`. The runbook and scripts ship under MIT; the model weights and `llama.cpp` binaries referenced here remain under their own respective licenses.
+MIT — see `LICENSE`. The recipe and scripts ship under MIT; the model weights and `llama.cpp` binaries referenced here remain under their own respective licenses.
